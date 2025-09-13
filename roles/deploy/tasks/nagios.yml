@@ -1,0 +1,39 @@
+- name: Install required packages
+  yum:
+    name: ["nrpe", "nagios-plugins-*"]
+    state: present
+    update_cache: yes
+
+# Run check_nrpe on Nagios server but against this host
+- name: Run check_nrpe from Nagios server
+  shell: /usr/lib64/nagios/plugins/check_nrpe -H {{ inventory_hostname }}
+  register: nrpe_status
+  delegate_to: 10.30.48.52
+  failed_when: false
+  changed_when: false
+
+- name: Configure NRPE based on connectivity
+  template:
+    src: "nrpe.cfg.j2"
+    dest: "/etc/nagios/nrpe.cfg"
+    owner: root
+    group: root
+    mode: '0644'
+    backup: yes
+  diff: true
+  notify: Restart_NRPE
+  
+- name: Configure Nagios server config for this host
+  template:
+      src: nagios.cfg.j2
+      dest: "/etc/nagios/servers/{{ inventory_hostname }}.cfg"
+      owner: root
+      group: nagios
+      mode: '0644'
+      backup: yes
+  diff: true
+  delegate_to: 10.30.48.52
+  notify: Restart_Nagios
+  vars:
+    nrpe_check_command: >-
+      {{ 'check_nrpe_ssl' if nrpe_status.stdout is search('NRPE v4.1.2') else 'check_nrpe' }}

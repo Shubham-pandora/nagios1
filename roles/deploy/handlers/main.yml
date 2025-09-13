@@ -1,0 +1,10 @@
+- name: Restart_NRPE
+  service:
+    name: nrpe
+    state: restarted
+
+- name: Restart_Nagios
+  service:
+    name: nagios
+    state: restarted
+  delegate_to: 10.30.48.52

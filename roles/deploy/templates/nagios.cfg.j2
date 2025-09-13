@@ -1,0 +1,72 @@
+define host{
+        use                     linux-server
+        host_name               {{ inventory_hostname }}
+        alias                   {{ inventory_hostname }}
+        address                 {{ inventory_hostname }}
+        }
+
+
+define service{
+        use                             generic-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             check_users
+        check_command                   {{ nrpe_check_command }}!check_users
+        }
+
+define service{
+        use                             generic-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             check_load
+        check_command                   {{ nrpe_check_command }}!check_load
+        }
+
+define service{
+        use                             generic-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             check_zombie_procs
+        check_command                   {{ nrpe_check_command }}!check_zombie_procs
+        }
+
+define service{
+        use                             generic-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             check_total_procs
+        check_command                   {{ nrpe_check_command }}!check_total_procs
+        }
+
+define service{
+        use                             generic-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             check_sendmail
+        check_command                   {{ nrpe_check_command }}!check_sendmail
+        }
+
+define service{
+        use                             generic-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             check_ntpd_service
+        check_command                   {{ nrpe_check_command }}!check_ntpd_service
+        }
+
+define service{
+        use                             generic-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             check_ntpd_time_sync
+        check_command                   {{ nrpe_check_command }}!check_ntpd_time_sync
+        }
+
+define service{
+        use                             generic-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             check_swap
+        check_command                   {{ nrpe_check_command }}!check_swap
+        }
+        
+{% if (inventory_hostname in groups['ADMIN_UI_VLAN48']) %}
+define service{
+        use                             local-service         ; Name of service template to use
+        host_name                       {{ inventory_hostname }}
+        service_description             StreamsAPIGateway
+        check_command                   {{ nrpe_check_command }}!check_StreamsAPIGateway
+        }
+{% endif %}
